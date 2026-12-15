@@ -22,7 +22,7 @@
   "dependencies": {
     "@azure/identity": "^4.14.1",
     "openai": "^6.34.0",
-    "tedious": "^19.0.0"
+    "tedious": "^20.4.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
