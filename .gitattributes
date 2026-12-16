@@ -1,1 +1,4 @@
 test_LFS.bak filter=lfs diff=lfs merge=lfs -text
+
+samples/databases/adventure-works/oltp-install-script/*.csv text eol=lf
+samples/databases/adventure-works/oltp-install-script/Document.csv -text
