@@ -97,13 +97,12 @@ INNER JOIN sys.partitions AS p
 ON cs.partition_id = p.partition_id
 INNER JOIN sys.columns AS c
 ON p.object_id = c.object_id
-   AND
-   cs.column_id = c.column_id
+   AND cs.column_id = c.column_id
 INNER JOIN sys.types AS t
 on c.user_type_id = t.user_type_id
 CROSS APPLY (
             SELECT CASE
-                   WHEN t.name IN ('bit','tinyint','smallint','bigint','money')
+                   WHEN t.name IN ('bit','tinyint','smallint','bigint','money','int')
                         AND
                         cs.encoding_type IN (1,2) AND cs.min_data_id <= cs.max_data_id
                    THEN 'simple' /*
@@ -111,7 +110,7 @@ CROSS APPLY (
                                  */
                    WHEN t.name IN ('binary','varbinary','char','nchar','varchar','nvarchar')
                         AND
-                        cs.encoding_type IN (3,5) AND cs.min_deep_data <= cs.max_deep_data
+                        cs.encoding_type IN (3,5) --AND cs.min_deep_data <= cs.max_deep_data
                    THEN 'deep' /*
                                min_deep_data and max_deep_data columns are populated using a binary representation 
                                of the min/max data values for the segment, and the values are comparable.
@@ -158,12 +157,11 @@ SELECT OBJECT_SCHEMA_NAME(cs.object_id) AS schema_name,
 FROM #column_segment AS cs
 INNER JOIN sys.indexes AS i
 ON cs.object_id = i.object_id
-   AND
-   cs.index_id = i.index_id
+   AND cs.index_id = i.index_id
 INNER JOIN sys.index_columns AS ic
 ON cs.object_id = ic.object_id
-   AND
-   cs.column_id = ic.column_id
+   AND cs.index_id = i.index_id
+   AND cs.column_id = ic.column_id
 OUTER APPLY (
             SELECT TOP (1) count_starts
             FROM #column_segment AS s
